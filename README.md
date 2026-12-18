@@ -17,18 +17,17 @@
 
 ## セットアップ
 
+Node.js 24.24.0 と pnpm 12.30.0 を使用します（mise を使う場合は `mise install`）。WASM のビルドには Rust、`wasm32-unknown-unknown` ターゲット、`wasm-pack` も必要です。
+
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+pnpm build:wasm
 pnpm dev
 ```
 
 ブラウザで `http://localhost:5173` を開き、カメラ権限を許可してください。HTTPS または localhost が必要です。
 
-WASM モジュールは `pnpm dev` / `pnpm build` 実行時に自動ビルドされます。手動ビルドする場合:
-
-```bash
-pnpm build:wasm
-```
+`pnpm test` / `pnpm build` 実行時は WASM モジュールが自動ビルドされます。
 
 ## コマンド
 
@@ -108,7 +107,7 @@ pnpm preview:pages
 ## 技術スタック
 
 - Vite 8 + TypeScript 5.9
-- pnpm 10
+- pnpm 12.30.0
 - Biome 2
 - React 19 + React DOM
 - shadcn/ui + Tailwind CSS v4
