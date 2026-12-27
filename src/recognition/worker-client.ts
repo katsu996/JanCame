@@ -1,5 +1,6 @@
 import type { RecognitionResult, RoiQuad } from '../types/index.js';
 import type { WorkerInboundMessage, WorkerOutboundMessage } from './recognition.worker.js';
+import RecognitionWorker from './recognition.worker.ts?worker';
 
 export interface RecognitionWorkerClientOptions {
   onResult: (frameId: number, result: RecognitionResult, timingMs: number) => void;
@@ -26,14 +27,17 @@ export class RecognitionWorkerClient {
   }
 
   async init(): Promise<boolean> {
-    if (typeof Worker === 'undefined') {
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
       return false;
     }
 
     this.onProgress('認識 Worker を初期化中…');
-    this.worker = new Worker(new URL('./recognition.worker.ts', import.meta.url), {
-      type: 'module',
-    });
+    try {
+      // OpenCV.js の importScripts には Vite の classic Worker 出力が必要。
+      this.worker = new RecognitionWorker();
+    } catch {
+      return false;
+    }
 
     return new Promise((resolve) => {
       if (!this.worker) {
@@ -42,6 +46,7 @@ export class RecognitionWorkerClient {
       }
 
       const timeoutId = window.setTimeout(() => {
+        this.terminate();
         this.onProgress('認識 Worker の初期化がタイムアウトしました');
         resolve(false);
       }, 5_000);
@@ -51,6 +56,7 @@ export class RecognitionWorkerClient {
         if (message.type === 'ready') {
           window.clearTimeout(timeoutId);
           if (message.templateCount === 0) {
+            this.terminate();
             this.onProgress('認識 Worker のテンプレート読み込みに失敗');
             resolve(false);
             return;
@@ -78,6 +84,7 @@ export class RecognitionWorkerClient {
 
       this.worker.onerror = () => {
         window.clearTimeout(timeoutId);
+        this.terminate();
         this.onError('Recognition worker crashed');
         resolve(false);
       };

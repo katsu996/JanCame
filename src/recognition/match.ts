@@ -40,7 +40,7 @@ export function imageDataToSurface(imageData: ImageData): PixelSurface {
   };
 }
 
-export function surfaceFromCanvas(canvas: HTMLCanvasElement): PixelSurface {
+export function surfaceFromCanvas(canvas: TileTemplate['canvas']): PixelSurface {
   const context = canvas.getContext('2d');
   if (!context) {
     throw new Error('Failed to read template canvas');

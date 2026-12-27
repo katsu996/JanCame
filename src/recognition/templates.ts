@@ -10,7 +10,7 @@ export type TileTemplateSource = 'asset' | 'generated';
 
 export interface TileTemplate {
   id: TileId;
-  canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement | OffscreenCanvas;
   source: TileTemplateSource;
   surface?: import('./match.js').PixelSurface;
 }
@@ -33,10 +33,16 @@ export function clearTemplateMatCache(templates: TileTemplate[]): void {
   }
 }
 
-function drawGeneratedTemplate(tile: TileId): HTMLCanvasElement {
+function templateCanvas(): TileTemplate['canvas'] {
+  if (typeof document === 'undefined') return new OffscreenCanvas(TEMPLATE_WIDTH, TEMPLATE_HEIGHT);
   const canvas = document.createElement('canvas');
   canvas.width = TEMPLATE_WIDTH;
   canvas.height = TEMPLATE_HEIGHT;
+  return canvas;
+}
+
+function drawGeneratedTemplate(tile: TileId): TileTemplate['canvas'] {
+  const canvas = templateCanvas();
   const context = canvas.getContext('2d');
   if (!context) {
     throw new Error('Failed to create template canvas');
@@ -67,9 +73,7 @@ async function loadAssetTemplate(tile: TileId): Promise<TileTemplate | null> {
 
     const blob = await response.blob();
     const bitmap = await createImageBitmap(blob);
-    const canvas = document.createElement('canvas');
-    canvas.width = TEMPLATE_WIDTH;
-    canvas.height = TEMPLATE_HEIGHT;
+    const canvas = templateCanvas();
     const context = canvas.getContext('2d');
     if (!context) return null;
 
