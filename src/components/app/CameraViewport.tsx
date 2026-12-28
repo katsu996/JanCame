@@ -7,7 +7,7 @@ interface CameraViewportProps {
   previewCanvasRef: RefObject<HTMLCanvasElement | null>;
   overlayCanvasRef: RefObject<HTMLCanvasElement | null>;
   roiContainerRef: RefObject<HTMLDivElement | null>;
-  cameraEnabled: boolean;
+  showCameraOff: boolean;
   loading: boolean;
   loadingMessage: string;
   cameraError: string | null;
@@ -20,7 +20,7 @@ export function CameraViewport({
   previewCanvasRef,
   overlayCanvasRef,
   roiContainerRef,
-  cameraEnabled,
+  showCameraOff,
   loading,
   loadingMessage,
   cameraError,
@@ -62,7 +62,7 @@ export function CameraViewport({
         </div>
       )}
 
-      {!cameraEnabled && !cameraError && !loading && (
+      {showCameraOff && !cameraError && !loading && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-neutral-950 text-muted-foreground">
           <p>カメラ OFF</p>
           <p className="text-sm text-muted-foreground/60">

@@ -1,7 +1,8 @@
 /**
  * @vitest-environment happy-dom
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { CameraError } from '../../src/camera/stream.js';
 import { InputManager } from '../../src/input/manager.js';
 
 async function pngFile(name: string): Promise<File> {
@@ -40,6 +41,44 @@ describe('InputManager', () => {
 
     expect(manager.getMode()).toBe('image');
     expect(manager.image.getFileName()).toBe('hand.png');
+  });
+
+  it('clears the selection even when the camera fails, then allows another image', async () => {
+    const manager = new InputManager(document.createElement('video'));
+    const changed = vi.fn();
+    manager.onChange(changed);
+    const error = new CameraError('カメラが見つかりませんでした。');
+    vi.spyOn(manager.camera, 'restart').mockRejectedValueOnce(error).mockResolvedValueOnce();
+
+    await manager.loadImageFile(await pngFile('first.png'));
+    await expect(manager.clearImage()).rejects.toBe(error);
+    expect(manager.getActiveSource()).toBe(manager.camera);
+    expect(manager.image.getFileName()).toBeNull();
+    expect(changed).toHaveBeenLastCalledWith('camera', null);
+
+    await manager.loadImageFile(await pngFile('second.png'));
+    expect(changed).toHaveBeenLastCalledWith('image', 'second.png');
+    await manager.clearImage();
+    expect(manager.camera.restart).toHaveBeenCalledTimes(2);
+    expect(changed).toHaveBeenLastCalledWith('camera', null);
+  });
+
+  it('stops a late camera restart without replacing a newly selected image', async () => {
+    const manager = new InputManager(document.createElement('video'));
+    const changed = vi.fn();
+    manager.onChange(changed);
+    const restart = Promise.withResolvers<void>();
+    vi.spyOn(manager.camera, 'restart').mockReturnValue(restart.promise);
+    await manager.loadImageFile(await pngFile('first.png'));
+    const clearing = manager.clearImage();
+    expect(changed).toHaveBeenLastCalledWith('camera', null);
+
+    await manager.loadImageFile(await pngFile('second.png'));
+    const stop = vi.spyOn(manager.camera, 'stop');
+    restart.resolve();
+    await clearing;
+    expect(stop).toHaveBeenCalledOnce();
+    expect(changed).toHaveBeenLastCalledWith('image', 'second.png');
   });
 
   it('returns to camera mode when image is cleared', async () => {

@@ -44,27 +44,23 @@ export class InputManager {
   async switchToCamera(): Promise<void> {
     this.mode = 'camera';
     this.image.clear();
+    this.notify();
     if (this.camera.isEnabled()) {
       await this.camera.restart();
+      if (this.getMode() === 'image') this.camera.stop();
     }
-    this.notify();
   }
 
   async loadImageFile(file: File): Promise<void> {
-    this.camera.stop();
     await this.image.loadFile(file);
+    this.camera.stop();
     this.mode = 'image';
     this.notify();
   }
 
   async clearImage(): Promise<void> {
     if (this.mode !== 'image') return;
-    this.image.clear();
-    this.mode = 'camera';
-    if (this.camera.isEnabled()) {
-      await this.camera.restart();
-    }
-    this.notify();
+    return this.switchToCamera();
   }
 
   private notify(): void {

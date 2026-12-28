@@ -34,7 +34,7 @@ export function App() {
           previewCanvasRef={previewCanvasRef}
           overlayCanvasRef={overlayCanvasRef}
           roiContainerRef={roiContainerRef}
-          cameraEnabled={state.cameraEnabled}
+          showCameraOff={state.inputMode === 'camera' && !state.cameraEnabled}
           loading={state.loading}
           loadingMessage={state.loadingMessage}
           cameraError={state.cameraError}
