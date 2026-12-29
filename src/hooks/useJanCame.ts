@@ -178,6 +178,7 @@ export function useJanCame(): {
 
   const setupFrameCapture = useCallback(() => {
     frameCaptureRef.current?.stop();
+    visibilityCleanupRef.current?.();
     if (!inputManagerRef.current) return;
 
     const canvas = captureCanvasRef.current ?? document.createElement('canvas');
@@ -237,10 +238,43 @@ export function useJanCame(): {
   );
 
   const handleImageClear = useCallback(async () => {
-    if (!inputManagerRef.current) return;
-    await inputManagerRef.current.clearImage();
-    setupFrameCapture();
-  }, [setupFrameCapture]);
+    const manager = inputManagerRef.current;
+    if (manager?.getMode() !== 'image') return;
+
+    frameCaptureRef.current?.stop();
+    visibilityCleanupRef.current?.();
+    frameCaptureRef.current = null;
+    pinnedSlotsRef.current.clear();
+    latestRecognitionRef.current = null;
+    overlayRef.current?.setRecognition(null);
+    overlayRef.current?.setEfficiency(null);
+    for (const { current } of [captureCanvasRef, previewCanvasRef, overlayCanvasRef]) {
+      if (current) current.getContext('2d')?.clearRect(0, 0, current.width, current.height);
+    }
+    updateState({
+      recognition: null,
+      efficiency: null,
+      efficiencyError: null,
+      debugMetrics: null,
+      cameraError: null,
+    });
+
+    try {
+      await manager.clearImage();
+    } catch (error) {
+      if (manager.getMode() === 'camera') {
+        updateState({
+          cameraEnabled: false,
+          cameraError: manager.camera.getCameraErrorMessage(error),
+        });
+      }
+      return;
+    }
+    if (manager.getMode() === 'camera') {
+      updateState({ cameraEnabled: manager.camera.isEnabled() });
+      setupFrameCapture();
+    }
+  }, [setupFrameCapture, updateState]);
 
   const processFrameRef = useRef(processFrame);
   processFrameRef.current = processFrame;
@@ -274,7 +308,9 @@ export function useJanCame(): {
     efficiencyRef.current = efficiency;
 
     const recognitionWorker = new RecognitionWorkerClient({
-      onResult: (_frameId, result, timingMs) => {
+      onResult: (frameId, result, timingMs) => {
+        // 画像クリア前に送信したフレームで表示を復元しない。
+        if (frameId !== frameCaptureRef.current?.getFrameId()) return;
         applyRecognitionResultRef.current(result, timingMs, 'worker');
       },
       onError: (message) => {
