@@ -6,8 +6,7 @@ import type { TileTemplate } from './templates.js';
 import { loadTileTemplates } from './templates.js';
 
 export type WorkerInboundMessage =
-  | { type: 'init' }
-  | { type: 'frame'; frameId: number; imageData: ImageData; quad: RoiQuad };
+  { type: 'init' } | { type: 'frame'; frameId: number; imageData: ImageData; quad: RoiQuad };
 
 export type WorkerOutboundMessage =
   | { type: 'ready'; hasOpenCv: boolean; templateCount: number }

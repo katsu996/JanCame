@@ -85,18 +85,18 @@ flowchart TB
 
 **採用コンポーネント（初期）**:
 
-| 用途 | shadcn コンポーネント |
-|------|----------------------|
-| ヘッダートグル | `Switch`, `Label` |
-| ボタン | `Button` |
-| 入力モード表示 | `Badge` |
-| 牌効率パネル | `Card`, `CardHeader`, `CardContent`, `ScrollArea` |
-| 打牌候補リスト | `Badge`, `Separator` |
-| 手動補正スロット | `Button` (variant outline) |
-| 牌ピッカー | `Sheet` または `Dialog` + `Button` grid |
-| ローディング | カスタムスピナー + `Skeleton` |
-| エラー / オフライン | `Alert`, `AlertDescription` |
-| デバッグメトリクス | `Card` (compact) |
+| 用途                | shadcn コンポーネント                             |
+| ------------------- | ------------------------------------------------- |
+| ヘッダートグル      | `Switch`, `Label`                                 |
+| ボタン              | `Button`                                          |
+| 入力モード表示      | `Badge`                                           |
+| 牌効率パネル        | `Card`, `CardHeader`, `CardContent`, `ScrollArea` |
+| 打牌候補リスト      | `Badge`, `Separator`                              |
+| 手動補正スロット    | `Button` (variant outline)                        |
+| 牌ピッカー          | `Sheet` または `Dialog` + `Button` grid           |
+| ローディング        | カスタムスピナー + `Skeleton`                     |
+| エラー / オフライン | `Alert`, `AlertDescription`                       |
+| デバッグメトリクス  | `Card` (compact)                                  |
 
 ### Decision 3: レイアウト構成
 
@@ -173,29 +173,29 @@ interface JanCameActions {
 
 ## テーマ方針
 
-| 要素 | 方針 |
-|------|------|
-| ベース | shadcn dark + zinc |
-| 背景 | `bg-background` 系、カメラ領域は `bg-muted` |
-| アクセント赤 | 切マーク・重要アクション（`destructive` 活用） |
+| 要素         | 方針                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| ベース       | shadcn dark + zinc                                                   |
+| 背景         | `bg-background` 系、カメラ領域は `bg-muted`                          |
+| アクセント赤 | 切マーク・重要アクション（`destructive` 活用）                       |
 | アクセント黄 | 低信頼スロット（Canvas 側は既存色維持、UI 枠は `border-yellow-500`） |
-| 牌ラベル | `font-mono` + `Badge` 風 |
+| 牌ラベル     | `font-mono` + `Badge` 風                                             |
 
 ## Risks / Trade-offs
 
-| リスク | 対策 |
-|--------|------|
-| バンドルサイズ増（React + Radix） | 使うコンポーネントのみ追加、tree-shaking |
-| 移行中の機能退行 | Phase ごとに手動スモークテスト、既存 Vitest 維持 |
-| `main.ts` 肥大化の React 移行 | `useJanCame` にロジック集約 |
-| GitHub Pages base path | Vite `base` 設定維持、shadcn アセットパス確認 |
-| Biome と JSX | `biome.json` に React サポート確認 |
+| リスク                            | 対策                                             |
+| --------------------------------- | ------------------------------------------------ |
+| バンドルサイズ増（React + Radix） | 使うコンポーネントのみ追加、tree-shaking         |
+| 移行中の機能退行                  | Phase ごとに手動スモークテスト、既存 Vitest 維持 |
+| `main.ts` 肥大化の React 移行     | `useJanCame` にロジック集約                      |
+| GitHub Pages base path            | Vite `base` 設定維持、shadcn アセットパス確認    |
+| Biome と JSX                      | `biome.json` に React サポート確認               |
 
 ## 未決定事項（実装時デフォルト）
 
-| 項目 | デフォルト |
-|------|-----------|
-| 牌ピッカー | モバイルは `Sheet`、デスクトップは `Dialog` |
-| アイコン | `lucide-react`（Camera, Upload, Power, Scan 等） |
-| フォント | システムフォント + shadcn デフォルト |
-| PWA theme-color | `#09090b`（zinc-950 相当）に更新 |
+| 項目            | デフォルト                                       |
+| --------------- | ------------------------------------------------ |
+| 牌ピッカー      | モバイルは `Sheet`、デスクトップは `Dialog`      |
+| アイコン        | `lucide-react`（Camera, Upload, Power, Scan 等） |
+| フォント        | システムフォント + shadcn デフォルト             |
+| PWA theme-color | `#09090b`（zinc-950 相当）に更新                 |

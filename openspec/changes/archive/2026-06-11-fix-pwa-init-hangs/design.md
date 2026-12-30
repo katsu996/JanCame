@@ -41,7 +41,7 @@ for (const id of ALL_TILES) {
 // 修正: 一意の ID だけ並列 fetch
 const uniqueIds = [...new Set(ALL_TILES)];
 const assetResults = await Promise.all(
-  uniqueIds.map((id) => loadAssetTemplate(id).catch(() => null))
+  uniqueIds.map((id) => loadAssetTemplate(id).catch(() => null)),
 );
 // 重複は Map 経由で合成
 ```
@@ -54,7 +54,7 @@ Worker の `init()` タイムアウトを 20s → **5s** に短縮。Worker 内�
 // worker-client.ts タイムアウト
 const timeoutId = window.setTimeout(() => {
   resolve(false);
-}, 5_000);  // 20s → 5s
+}, 5_000); // 20s → 5s
 ```
 
 ## Fix 2: カメラ制御の応答性改善
@@ -64,22 +64,25 @@ const timeoutId = window.setTimeout(() => {
 カメラ ON に失敗した際、エラー文言を `cameraError` に設定し、リトライボタンを表示。リトライ時は `handleCameraToggle(true)` を呼ぶ（既存の `retryCamera` アクション）。
 
 ```typescript
-const handleCameraToggle = useCallback(async (enabled: boolean) => {
-  if (!inputManagerRef.current) return;
-  updateState({ cameraError: null });
-  try {
-    await inputManagerRef.current.setCameraEnabled(enabled);
-    if (inputManagerRef.current.getMode() === 'camera') {
-      setupFrameCapture();
+const handleCameraToggle = useCallback(
+  async (enabled: boolean) => {
+    if (!inputManagerRef.current) return;
+    updateState({ cameraError: null });
+    try {
+      await inputManagerRef.current.setCameraEnabled(enabled);
+      if (inputManagerRef.current.getMode() === 'camera') {
+        setupFrameCapture();
+      }
+      updateState({ cameraEnabled: enabled });
+    } catch (error) {
+      updateState({
+        cameraEnabled: false,
+        cameraError: inputManagerRef.current.camera.getCameraErrorMessage(error),
+      });
     }
-    updateState({ cameraEnabled: enabled });
-  } catch (error) {
-    updateState({
-      cameraEnabled: false,
-      cameraError: inputManagerRef.current.camera.getCameraErrorMessage(error),
-    });
-  }
-}, [updateState, setupFrameCapture]);
+  },
+  [updateState, setupFrameCapture],
+);
 ```
 
 このコードは既に正しい。問題は `initApp` 完了前にトグルが操作された場合。
@@ -161,17 +164,17 @@ LoadingOverlay とエラー/プレースホルダーを `aspect-video` コンテ
 
 ## 状態遷移
 
-| 状態 | loading | cameraError | cameraEnabled | 表示 |
-|------|---------|-------------|---------------|------|
-| 初期化中 | true | null | false | LoadingOverlay（spinner + message） |
-| 初期化完了 | false | null | true | カメラ映像／画像プレビュー |
-| 初期化エラー | false | "エラー文" | false | エラー表示 + リトライボタン |
-| カメラ OFF | false | null | false | 「カメラ OFF」プレースホルダー |
+| 状態         | loading | cameraError | cameraEnabled | 表示                                |
+| ------------ | ------- | ----------- | ------------- | ----------------------------------- |
+| 初期化中     | true    | null        | false         | LoadingOverlay（spinner + message） |
+| 初期化完了   | false   | null        | true          | カメラ映像／画像プレビュー          |
+| 初期化エラー | false   | "エラー文"  | false         | エラー表示 + リトライボタン         |
+| カメラ OFF   | false   | null        | false         | 「カメラ OFF」プレースホルダー      |
 
 ## Risks
 
-| リスク | 対策 |
-|--------|------|
-| loadTileTemplates 並列化によるメモリ負荷 | 34 個の並列 fetch + canvas 生成で問題なし |
-| Worker タイムアウト短縮で正常動作ケースが落ちる | Worker の正常動作には 1-2s で十分、5s は余裕 |
-| LoadingOverlay 移動によるレイアウト崩れ | 親 section が `relative`、overlay が `absolute inset-0 z-10` で正しく重なる |
+| リスク                                          | 対策                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| loadTileTemplates 並列化によるメモリ負荷        | 34 個の並列 fetch + canvas 生成で問題なし                                   |
+| Worker タイムアウト短縮で正常動作ケースが落ちる | Worker の正常動作には 1-2s で十分、5s は余裕                                |
+| LoadingOverlay 移動によるレイアウト崩れ         | 親 section が `relative`、overlay が `absolute inset-0 z-10` で正しく重なる |
