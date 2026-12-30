@@ -223,7 +223,7 @@ function drawSouBamboo(ctx, count) {
     return;
   }
 
-  const cols = count <= 3 ? count : 3;
+  const cols = Math.min(count, 3);
   const rows = Math.ceil(count / cols);
   const startX = WIDTH / 2 - ((cols - 1) * 8) / 2;
   const startY = HEIGHT / 2 - ((rows - 1) * 10) / 2;

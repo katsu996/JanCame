@@ -9,6 +9,7 @@ shadcn/ui 移行後に以下の3つの不具合が確認されている:
 3. **画像が表示されない**: 画像を選択してもプレビューに表示されず、認識も動作しない。
 
 これらは React + shadcn/ui 移行時の DOM 構成変更により、以下の箇所で問題が生じている可能性が高い:
+
 - `useEffect` の初期化タイミングと video/canvas ref の結合
 - FrameCapture / OverlayRenderer のソース解決
 - 初期ローディング状態の終了条件

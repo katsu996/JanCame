@@ -31,17 +31,17 @@ pnpm dev
 
 ## コマンド
 
-| コマンド | 説明 |
-|----------|------|
-| `pnpm dev` | 開発サーバー起動 |
-| `pnpm build` | 本番ビルド（`dist/`、GitHub Pages 用 base path 付き） |
-| `pnpm generate:templates` | 牌テンプレート PNG 34 枚を再生成 |
-| `pnpm build:wasm` | 牌効率 WASM のみビルド（`pkg/tile-efficiency-wasm/`） |
-| `pnpm preview` | ビルド成果物のプレビュー（開発用 `/` base） |
-| `pnpm preview:pages` | GitHub Pages と同じ `/JanCame/` base でプレビュー |
-| `pnpm test` | ユニットテスト（WASM ビルド含む） |
-| `pnpm lint` | Biome による lint + format チェック |
-| `pnpm lint:fix` | Biome による自動修正 |
+| コマンド                  | 説明                                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `pnpm dev`                | 開発サーバー起動                                      |
+| `pnpm build`              | 本番ビルド（`dist/`、GitHub Pages 用 base path 付き） |
+| `pnpm generate:templates` | 牌テンプレート PNG 34 枚を再生成                      |
+| `pnpm build:wasm`         | 牌効率 WASM のみビルド（`pkg/tile-efficiency-wasm/`） |
+| `pnpm preview`            | ビルド成果物のプレビュー（開発用 `/` base）           |
+| `pnpm preview:pages`      | GitHub Pages と同じ `/JanCame/` base でプレビュー     |
+| `pnpm test`               | ユニットテスト（WASM ビルド含む）                     |
+| `pnpm lint`               | Biome による lint + format チェック                   |
+| `pnpm lint:fix`           | Biome による自動修正                                  |
 
 ## 使い方
 

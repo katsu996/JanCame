@@ -32,7 +32,7 @@ Bug 3: 画像表示しない
 // 現在
 const initApp = async () => {
   updateState({ loading: true });
-  templatesRef.current = await loadTileTemplates();  // ← 例外は未キャッチ
+  templatesRef.current = await loadTileTemplates(); // ← 例外は未キャッチ
   useWorkerRef.current = await recognitionWorker.init(); // ← 同上
   updateState({ loading: false, controlsEnabled: true });
   // camera.start() が呼ばれない
@@ -77,7 +77,7 @@ const initApp = async () => {
 ```typescript
 const setupFrameCapture = useCallback(() => {
   // stateRef.current.recognitionEnabled を使う
-}, []);  // ← [] で安定
+}, []); // ← [] で安定
 ```
 
 ## Fix 3: 画像選択後の描画フロー修正
@@ -118,19 +118,19 @@ interface JanCameState {
 
 CameraViewport の表示状態マトリクス:
 
-| loading | cameraError | cameraEnabled | 表示 |
-|---------|------------|---------------|------|
-| true    | -          | -             | LoadingOverlay |
-| false   | non-null   | -             | エラー表示 |
-| false   | null       | true          | 本来のカメラ映像 |
-| false   | null       | false         | 「カメラ OFF」プレースホルダー |
+| loading | cameraError | cameraEnabled | 表示                           |
+| ------- | ----------- | ------------- | ------------------------------ |
+| true    | -           | -             | LoadingOverlay                 |
+| false   | non-null    | -             | エラー表示                     |
+| false   | null        | true          | 本来のカメラ映像               |
+| false   | null        | false         | 「カメラ OFF」プレースホルダー |
 
 現在のコードはこの条件に合致しているが、初期化中断により `loading=true` のまま固まる可能性がある。Fix 1 で対応。
 
 ## Risks
 
-| リスク | 対策 |
-|--------|------|
-| useEffect 依存配列変更による副作用 | 変更は最小限、各修正は独立してテスト |
-| 画像選択後も即時認識が走らない | handleImageSelected 内で start 呼び出しを保証 |
-| 初期化エラー時も UX を維持 | エラー内容を画面表示、再試行可能に |
+| リスク                             | 対策                                          |
+| ---------------------------------- | --------------------------------------------- |
+| useEffect 依存配列変更による副作用 | 変更は最小限、各修正は独立してテスト          |
+| 画像選択後も即時認識が走らない     | handleImageSelected 内で start 呼び出しを保証 |
+| 初期化エラー時も UX を維持         | エラー内容を画面表示、再試行可能に            |
